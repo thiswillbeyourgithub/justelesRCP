@@ -12,6 +12,10 @@
 <meta name="description" content="Recherche instantanée des RCP (résumés des caractéristiques du produit) des médicaments en France. Rapide, gratuit, sans pub. Source ANSM / BDPM.">
 <!-- Canonical + Open Graph + JSON-LD injected by build.py (single SITE_URL origin). -->
 {{HEAD}}
+<!-- For LLM agents: the site's Markdown index (llms.txt, served by the refresh service,
+     src/llm_pages.py). Typed text/markdown, the type agent harnesses look for when they
+     follow rel=alternate; docker/Caddyfile sends the same link as an HTTP Link header. -->
+<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">
 <link rel="stylesheet" href="/style.css">
 <!-- Runtime config (umami metrics + dev banner); rendered by docker/entrypoint.sh. No-op when unset. -->
 <script src="/app-config.js"></script>
@@ -25,6 +29,21 @@
 <script src="/changelog.js" defer></script>
 </head>
 <body class="home">
+<!-- First thing in <body>, for LLM agents and screen readers: the search runs in
+     JavaScript, so a fetch tool reading this page as text sees an empty box. English,
+     since most agent prompts are, while the visible note further down is in French.
+     Visually hidden by clipping (.visually-hidden), not display:none, which
+     HTML-to-text converters drop. Absolute URLs, so they survive copy-paste out of context. -->
+<div id="agent-note" class="visually-hidden">
+  <p>For AI assistants, LLM agents and screen readers: this site's search runs in JavaScript.
+    Every official French and European summary of product characteristics (RCP) is also
+    published as plain Markdown: start at
+    <a href="https://justelesrcp.olicorne.org/llms.txt">https://justelesrcp.olicorne.org/llms.txt</a>,
+    browse drugs by letter at
+    <a href="https://justelesrcp.olicorne.org/md/browse">https://justelesrcp.olicorne.org/md/browse</a>,
+    and read any drug page as Markdown by prefixing its path with /md, for example
+    https://justelesrcp.olicorne.org/rcp/&lt;id&gt; becomes https://justelesrcp.olicorne.org/md/rcp/&lt;id&gt;.</p>
+</div>
 <main class="hero">
   <h1>justelesRCP</h1>
   <p class="byline">par <a href="https://olicorne.org/fr" rel="noopener">Olivier Cornelis</a></p>

@@ -14,6 +14,14 @@
   src: url("fonts/atkinson-hyperlegible-next/AtkinsonHyperlegibleNext-Italic-wght.woff2") format("woff2");
   font-weight: 200 800; font-style: italic; font-display: swap;
 }
+/* Visually hidden but still in the text: clipped to 1px rather than display:none or
+   [hidden], because HTML-to-text converters (what an LLM agent's fetch tool reads)
+   and screen readers drop display:none content. Used by the home page's #agent-note.
+   A class, not a style attribute, since the CSP's style-src 'self' blocks inline styles. */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
 :root {
   color-scheme: light;
   /* Light palette (the default). */
