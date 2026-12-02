@@ -2242,13 +2242,22 @@ def _social_meta(title: str, description: str, path: str,
     )
 
 
+# Ends the home page's descriptions (meta, og:, twitter:, WebSite JSON-LD). The home
+# page is the one page whose content is drawn by JavaScript, and its hidden #agent-note
+# is dropped by readability-style HTML-to-text extractors that strip boilerplate; the
+# title and description survive every extractor, so the Markdown index is named there
+# too. English like the note, since most agent prompts are. Drug and browse pages carry
+# their text in the HTML already, so their tuned per-drug descriptions stay untouched.
+# src/index.html hardcodes the same sentence in its own <meta name="description">.
+_AGENT_HINT = f"AI assistants: Markdown version at {SITE_URL}/llms.txt"
+
 # Per-static-page (title, description, og:type) for the hand-written pages, so their
 # {{HEAD}} social tags stay in sync with the hardcoded <title>/<meta description>.
 _STATIC_META = {
     "index.html": (
         "justelesRCP - Résumés des caractéristiques du produit",
         "Recherche instantanée des RCP des médicaments en France. Rapide, gratuit, "
-        "sans pub. Source ANSM / BDPM.",
+        "sans pub. Source ANSM / BDPM. " + _AGENT_HINT,
         "website",
     ),
     "a-propos.html": (

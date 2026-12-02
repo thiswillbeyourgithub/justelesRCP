@@ -1407,6 +1407,21 @@ def test_caddy_markdown_twin_paths_match_llm_pages():
     print("ok  test_caddy_markdown_twin_paths_match_llm_pages")
 
 
+def test_home_descriptions_name_llms_txt():
+    """Readability-style extractors drop the hidden #agent-note but keep the title and
+    descriptions, so every description of the (JavaScript-drawn) home page ends with
+    the llms.txt URL: the hardcoded meta in index.html and the injected og:/twitter:."""
+    import re
+    url = f"{build.SITE_URL}/llms.txt"
+    home = (Path(__file__).parent / "index.html").read_text()
+    head = build._static_page_head("index.html", "/")
+    tags = re.findall(r'<meta (?:name|property)="(?:og:|twitter:)?description" content="([^"]*)"', home + head)
+    assert len(tags) == 3, tags
+    for content in tags:
+        assert content.endswith(url), content
+    print("ok  test_home_descriptions_name_llms_txt")
+
+
 def test_umami_counts_an_ai_read_by_path_and_agent_only():
     import umami
     sent = []
@@ -2626,6 +2641,7 @@ if __name__ == "__main__":
     test_markdown_table_keeps_every_row_and_splits_cell_paragraphs()
     test_markdown_routes_answer_pages_letters_and_llms_txt()
     test_caddy_markdown_twin_paths_match_llm_pages()
+    test_home_descriptions_name_llms_txt()
     test_umami_counts_an_ai_read_by_path_and_agent_only()
     test_jsonld_escapes_script_breakout_and_website_searchaction()
     test_embed_page_to_vec_reports_stats()
