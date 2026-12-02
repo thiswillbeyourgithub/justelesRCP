@@ -1370,6 +1370,43 @@ def test_markdown_routes_answer_pages_letters_and_llms_txt():
     print("ok  test_markdown_routes_answer_pages_letters_and_llms_txt")
 
 
+def test_caddy_markdown_twin_paths_match_llm_pages():
+    """docker/Caddyfile names a page's Markdown twin (Link header, Accept/agent-UA rewrite,
+    `<page>.md` alias) from its own regexp, since Caddy cannot import llm_pages. If the two
+    drift, a Link header points an agent at a 404, or a real page silently loses its twin.
+    A text check: the Caddy behaviour itself was probed against a real Caddy binary. The
+    pattern is plain enough to read the same in Go RE2 and Python re."""
+    import re
+    import llm_pages
+    caddy = (Path(__file__).parent.parent / "docker" / "Caddyfile").read_text()
+    twin = re.compile(re.search(r"^\s*~(\S+) /md/\$\{1\}$", caddy, re.M)[1])
+    alias = re.compile(re.search(r"path_regexp page_md (\S+)$", caddy, re.M)[1])
+    pages = ["/rcp/12345678-doliprane-1000-mg", "/eu/87654321-ozempic", "/browse", "/browse/d", "/browse/num"]
+    not_pages = ["/rcp/1234567-short", "/rcp/12345678-UPPER", "/browse/zz", "/rcp/../etc", "/md/rcp/12345678-x",
+                 "/rcp/12345678-x.vec.json", "/search", "/"]
+    for p in pages:
+        m = twin.fullmatch(p)
+        assert m, p
+        api = f"/api/md/{m[1]}"
+        assert (llm_pages.MD_PAGE_RE.fullmatch(api) or llm_pages.MD_LETTER_RE.fullmatch(api)
+                or api == "/api/md/browse"), api
+        for suffix in (".md", ".html.md"):
+            assert alias.fullmatch(p + suffix)[1] == m[1], p + suffix
+    for p in not_pages:
+        assert not twin.fullmatch(p), p
+    # The home page's twin is llms.txt, and its HTML signposts it too.
+    assert re.search(r"^\s*/ /llms\.txt$", caddy, re.M)
+    home = (Path(__file__).parent / "index.html").read_text()
+    assert re.search(r'<body class="home">\s*(?:<!--.*?-->\s*)*<div id="agent-note" class="visually-hidden">', home, re.S)
+    assert "https://justelesrcp.olicorne.org/llms.txt" in home.split('id="agent-note"', 1)[1].split("</div>", 1)[0]
+    assert '<link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">' in home
+    # Serving a search engine different content than a browser would be cloaking.
+    agents = re.search(r"header_regexp\('User-Agent', '([^']*)'\)", caddy)[1]
+    for bot in ("Googlebot", "bingbot", "Applebot", "facebookexternalhit"):
+        assert bot not in agents, bot
+    print("ok  test_caddy_markdown_twin_paths_match_llm_pages")
+
+
 def test_umami_counts_an_ai_read_by_path_and_agent_only():
     import umami
     sent = []
@@ -2588,6 +2625,7 @@ if __name__ == "__main__":
     test_markdown_page_keeps_the_text_and_drops_the_chrome()
     test_markdown_table_keeps_every_row_and_splits_cell_paragraphs()
     test_markdown_routes_answer_pages_letters_and_llms_txt()
+    test_caddy_markdown_twin_paths_match_llm_pages()
     test_umami_counts_an_ai_read_by_path_and_agent_only()
     test_jsonld_escapes_script_breakout_and_website_searchaction()
     test_embed_page_to_vec_reports_stats()

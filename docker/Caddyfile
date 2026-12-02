@@ -96,6 +96,64 @@
 	# each page costs a decompress and a parse. Tune via MD_RATE_EVENTS /
 	# MD_RATE_WINDOW in docker/.env.
 	@llm path /llms.txt /md/*
+
+	# ── The Markdown twin, made findable by any LLM or agent harness ──────────
+	# No single convention is honoured by every assistant, so every layer below points
+	# at /llms.txt or a page's /md/ twin, whichever one a harness follows: (1) the usual
+	# guessed addresses, (2) a `Link` header on the pages, (3) content negotiation by
+	# Accept or by known agent User-Agent, (4) a Markdown 404 (handle_errors at the end).
+	# (1) and (3) are top-level rewrites ONTO the public /llms.txt and /md/... paths, so
+	# the @llm handle below serves them: one rate-limit zone, one proxy, no second copy.
+	# Top-level rewrites are mutually exclusive (the first matching one wins) and run
+	# before any handle; their path sets here are disjoint anyway.
+	#
+	# {md_twin}: the Markdown twin of the address asked for, empty when it has none.
+	# The one place that knows which pages have one, read by (2) and (3):
+	#   /, /index.html                      -> /llms.txt (the home page's twin is the guide)
+	#   /rcp/<CIS>-<slug>, /eu/<CIS>-<slug> -> /md/rcp/..., /md/eu/... (llm_pages.MD_PAGE_RE)
+	#   /browse, /browse/<letter|num>       -> /md/browse[/<letter>]  (llm_pages.MD_LETTER_RE)
+	# `map` is evaluated lazily, each time the placeholder is read: every reader below
+	# runs before the rewrites, so it always sees the address the client asked for.
+	map {path} {md_twin} {
+		/ /llms.txt
+		/index.html /llms.txt
+		~^/((?:rcp|eu)/\d{8}-[a-z0-9-]+|browse(?:/(?:[a-z]|num))?)$ /md/${1}
+		default ""
+	}
+	@has_twin not vars {md_twin} ""
+
+	# (1) Guessed addresses: the /.well-known/ spot and the common variants of llms.txt,
+	# and the llmstxt.org spec's `.md` suffix on a page (/rcp/<slug>.md -> /md/rcp/<slug>,
+	# /browse/a.md -> /md/browse/a).
+	@llms_alias path /.well-known/llms.txt /llms-full.txt /llm.txt /llms.md /index.md /index.html.md
+	rewrite @llms_alias /llms.txt
+	@page_md path_regexp page_md ^/((?:rcp|eu)/\d{8}-[a-z0-9-]+|browse(?:/(?:[a-z]|num))?)(?:\.html)?\.md$
+	rewrite @page_md /md/{re.page_md.1}
+
+	# (2) The pages advertise their Markdown twin in a header, which a harness sees even
+	# when it discards the <head>. The drug pages' <head> comes from rcp.html, part of
+	# build.py's cache key, so a <link> there would re-render all ~45k pages: the header
+	# says the same for free. Vary because (3) answers the same URL two ways.
+	header @has_twin Link `<{md_twin}>; rel="alternate"; type="text/markdown"; title="This page as Markdown"`
+	header @has_twin X-Llms-Txt /llms.txt
+	header @has_twin Vary "Accept, User-Agent"
+
+	# (3) Content negotiation. A client asking for Markdown (Accept: text/markdown, as
+	# several agent harnesses send) or one known to prefer text (an AI assistant fetching
+	# for a person, an AI search or dataset crawler, a bare HTTP library) gets the page's
+	# Markdown twin instead of the HTML. Classic search engines and link-preview bots
+	# (Googlebot, Bingbot, Slackbot, facebookexternalhit, ...) are deliberately absent:
+	# they read the HTML's title, meta and JSON-LD, and showing a search engine other
+	# content than browsers see is cloaking. A browser never matches. Side effect:
+	# `curl https://.../rcp/<slug>` answers Markdown; send a browser User-Agent to see
+	# the HTML. A new agent UA is one more alternative in the regexp (the list mirrors
+	# neurarium's docker/Caddyfile).
+	@agent_md {
+		not vars {md_twin} ""
+		expression `header_regexp('Accept', '(?i)text/(x-)?markdown') || header_regexp('User-Agent', '(?i)(ChatGPT-User|OAI-SearchBot|GPTBot|Claude-User|Claude-SearchBot|ClaudeBot|Claude-Web|anthropic-ai|Perplexity-User|PerplexityBot|MistralAI-User|Google-NotebookLM|DuckAssistBot|cohere-ai|YouBot|Meta-ExternalFetcher|CCBot|^curl/|^Wget/|^python-requests/|^python-httpx/|^Python-urllib/|^aiohttp/|^node-fetch/|^undici|^node$|^axios/|^Go-http-client/|^HTTPie/|^Deno/|^Bun/)')`
+	}
+	rewrite @agent_md {md_twin}
+
 	handle @llm {
 		import api_limits md {$MD_RATE_EVENTS:60} {$MD_RATE_WINDOW:1m}
 		rewrite * /api{path}
@@ -227,6 +285,26 @@
 	@not_page_img not path /eu/img/* /rcp/img/*
 	header @not_page_img Cache-Control "no-cache"
 	header @page_img Cache-Control "public, max-age=31536000, immutable"
+
+	# (4) An address with no file (a guessed /rcp/doliprane, a mistyped llms.txt) says
+	# where the readable version is instead of an empty 404. Only errors raised HERE fire
+	# this: a 404 the refresh service answers (an unknown /md/ page, its own Markdown
+	# not-found) is a proxied response, not an error, and passes through untouched.
+	# handle_errors drops the main route's headers, hence its own nosniff. {host} rather
+	# than a hardcoded domain: it is the public host the outer proxy forwarded.
+	handle_errors 404 {
+		header Content-Type "text/markdown; charset=utf-8"
+		header X-Content-Type-Options nosniff
+		respond <<MD
+			# 404: no page at this address
+			
+			justelesRCP publishes the official French summaries of product characteristics (RCP) of every drug, also as Markdown:
+			
+			- https://{host}/llms.txt : what the site is and how to read it (start here)
+			- https://{host}/md/browse : every drug by first letter, each linking to its RCP
+			- https://{host}/ : the site itself, in a browser
+			MD 404
+	}
 
 	log {
 		output stdout
