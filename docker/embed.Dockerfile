@@ -10,7 +10,7 @@
 # root (see compose), so the root .dockerignore keeps data/dist/models out of it.
 # Stays on 3.14 while refresh.Dockerfile is on 3.15: onnxruntime ships no cp315 wheel yet
 # (checked 2026-12-03, up to 1.32.0). Bump once it does, and ignore dependabot until then.
-FROM python:3.14.9-slim
+FROM python:3.15.2-slim
 
 # These mirror the PEP 723 dependency header of embed-service.py, which is the source
 # of truth for WHICH packages; if you change the deps there, change them here too.
