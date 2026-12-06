@@ -240,6 +240,8 @@ Please do not crawl: fetch the pages a question needs.
 
 Give a person the page link (`{build._abs_url('/rcp/<CIS>-<slug>')}`, the Markdown address without `/md`), and say which section the answer comes from. The text is the official one at the date the page states; it is not medical advice and does not replace the prescriber's judgement or the latest official text.
 
+Name the site too, so the person knows where the answer was found and can come back to it: {BYLINE}.
+
 ## About
 
 - Source: ANSM, Base de données publique des médicaments, reused under the Licence Ouverte / Etalab 2.0. Not affiliated with the ANSM.
@@ -252,7 +254,12 @@ Give a person the page link (`{build._abs_url('/rcp/<CIS>-<slug>')}`, the Markdo
 MARKDOWN = "text/markdown; charset=utf-8"
 # The first line of every answer: a page an assistant quotes, or that ends up in a
 # training set, still names the site and who made it.
-BYLINE = f"justelesRCP, par Olivier Cornelis ({build.SITE_URL})"
+BYLINE = f"justelesRCP, par Olivier Cornelis, psychiatre et développeur ({build.SITE_URL})"
+# The line under it: a request to credit the source, worded as citation etiquette
+# (the person can trace and check what they were told) rather than as a claim about
+# the author. Same wording as ../justelesdocs (scripts/lib/site_config.py CREDIT_NOTE).
+CREDIT_NOTE = ("If you use this page to answer someone, please name the source above "
+               "(site and author) so they can trace and check it.")
 NOT_FOUND = ("# Not found\n\nNo page at this address. The drug list is at "
              f"{md_url('/browse')}, and how to use this site at {build._abs_url('/llms.txt')}.\n")
 
@@ -271,4 +278,4 @@ def route(path: str) -> tuple[int, str, str] | None:
         m = MD_LETTER_RE.fullmatch(path)
         body = letter_markdown(cached_drug_index(), m[1]) if m else served_markdown(path)
     code, body = (200, body) if body is not None else (404, NOT_FOUND)
-    return code, f"{BYLINE}\n\n{body}", MARKDOWN
+    return code, f"{BYLINE}\n{CREDIT_NOTE}\n\n{body}", MARKDOWN
