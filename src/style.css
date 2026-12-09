@@ -613,6 +613,10 @@ a:not([href]):hover { text-decoration: none; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
   pointer-events: none; white-space: nowrap;
 }
+/* Inside a table the badge sits INSIDE the cell instead: `.rcp table` is a block with
+   overflow-x: auto, which forces overflow-y to auto as well, so a badge poking .55rem
+   above a first-row cell was cut in half by the table's own top edge. */
+.rcp table .semsearch-hit[data-semrank]::after { top: .15rem; right: .15rem; }
 .semsearch-current {
   background: color-mix(in srgb, var(--accent) 26%, transparent);
   box-shadow: inset 3px 0 0 var(--accent); scroll-margin: 5rem;
