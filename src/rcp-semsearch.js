@@ -126,7 +126,8 @@
   const HELP_TEXT =
     "Ce n'est pas une recherche par mot-clé : posez une question ou décrivez ce " +
     "que vous cherchez (ex. « puis-je le prendre enceinte ? »). Les passages les " +
-    "plus proches par le sens sont classés.";
+    "plus proches par le sens sont classés. Clavier : F ou Ctrl+K pour chercher, " +
+    "Entrée pour aller au premier passage, puis les flèches pour passer de l'un à l'autre.";
   help.title = HELP_TEXT;
   // The help lives INSIDE the <summary> (a <span>, valid there; a <p> is not) so it
   // shows whether the box is collapsed or open: everything else in a <details> is
@@ -155,6 +156,8 @@
   input.setAttribute("aria-label", "Recherche sémantique dans ce RCP");
   input.setAttribute("minlength", String(MIN_CHARS));
   input.setAttribute("maxlength", String(MAX_CHARS));
+  // Announces the page-wide shortcuts wired at the bottom of this file (focusField).
+  input.setAttribute("aria-keyshortcuts", "F Shift+F Control+K Meta+K");
   // Explicit "Rechercher" trigger, next to the field. Encoding a query is a server
   // round-trip, so we do NOT search per keystroke:
   // editing hides the previous results and the reader runs the search deliberately
@@ -694,10 +697,10 @@
     }
     // Do NOT auto-jump to the first hit: renderHits() has lightly highlighted every
     // ranked passage in place; let the reader choose which one to view (click a
-    // result, or step with the prev/next navigator / Enter). `current` stays -1
+    // result, or step with the prev/next navigator / the keyboard). `current` stays -1
     // until they pick, so the counter shows the total, not a position.
     counter.textContent = hits.length + (hits.length > 1 ? " résultats" : " résultat");
-    setStatus("Cliquez un passage, ou naviguez avec ‹ ›.");
+    setStatus("Cliquez un passage, ou naviguez avec ‹ › (au clavier : Entrée puis les flèches).");
   }
 
   // Find the block elements for a hit: the blocks the chunk was cut from when its
@@ -1058,6 +1061,7 @@
       li.classList.toggle("semsearch-current-item", j === current);
     });
     counter.textContent = current + 1 + " / " + hits.length;
+    keepInList(results.children[current]);
     if (scroll) {
       const target = hits[current].els[0]; // the run's first block is the scroll anchor
       // Open any collapsed <details> ancestor so the target is actually visible.
@@ -1071,6 +1075,30 @@
       target.scrollIntoView({ block: "center", behavior: "smooth" });
     }
     shareHit(hits[current]);
+  }
+
+  // Scroll the results list (NOT the page) just enough to show the selected item, so
+  // stepping with the arrows or the nav bar never leaves it hidden below the list's
+  // fold. Rects rather than offsetTop because the list is not the items' offsetParent.
+  // While the box is collapsed both rects are zero-sized, so this does nothing.
+  function keepInList(li) {
+    if (!li) return;
+    const r = li.getBoundingClientRect();
+    const c = results.getBoundingClientRect();
+    if (r.top < c.top) results.scrollTop += r.top - c.top;
+    else if (r.bottom > c.bottom) results.scrollTop += r.bottom - c.bottom;
+  }
+
+  // Keyboard walk through the hits: select hit i (which scrolls the drug text to it,
+  // like a click) and move the focus onto its result button, so the arrow keys
+  // (wired on the list below) keep stepping from there. preventScroll: the page scroll
+  // belongs to setCurrent and the list scroll to keepInList, a native focus scroll
+  // would fight both.
+  function focusHit(i) {
+    if (!hits.length) return;
+    setCurrent(i, true);
+    const btn = results.children[current].querySelector(".semsearch-hit-link");
+    if (btn) btn.focus({ preventScroll: true });
   }
 
   // Put the selected passage in the URL, so a shared link lands on it. It is a
@@ -1148,14 +1176,40 @@
     timer = setTimeout(runSearch, AUTO_SEARCH_MS); // fallback if the reader never triggers it
   });
   input.addEventListener("keydown", (e) => {
+    // With the shown results still matching the text, Enter (or ArrowDown) moves the
+    // focus onto the first result and jumps to its passage, from where the arrows walk
+    // the list. Otherwise Enter runs the search (the usual case, since editing clears
+    // the hits + lastRanked) and a second Enter then enters the results.
+    const fresh = hits.length && input.value.trim() === lastRanked;
+    if (e.key === "ArrowDown" && fresh) { e.preventDefault(); focusHit(0); return; }
     if (e.key !== "Enter") return;
     e.preventDefault();
-    // Enter steps to the next hit when the shown results still match the text; otherwise
-    // it runs the search (the usual case, since editing clears the hits + lastRanked).
-    if (hits.length && input.value.trim() === lastRanked) { clearTimeout(timer); setCurrent(current + 1, true); }
+    if (fresh) { clearTimeout(timer); focusHit(0); }
     else triggerSearch();
   });
   searchBtn.addEventListener("click", triggerSearch);
+
+  // Arrow keys on a focused result: Down/Right go to the next passage, Up/Left to the
+  // previous one, each scrolling the drug text to it (focusHit). Up on the first result
+  // and Escape return to the field, so the reader can rephrase without the mouse. Down
+  // on the last one stays put rather than wrapping, so holding the key does not loop.
+  // Enter/Space keep their native meaning on the button (a click, see renderHits).
+  results.addEventListener("keydown", (e) => {
+    const li = e.target.closest("li");
+    const i = li ? [...results.children].indexOf(li) : -1;
+    if (i < 0 || i >= hits.length) return; // the trailing "capped" note is not a hit
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      if (i < hits.length - 1) focusHit(i + 1);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (i > 0) focusHit(i - 1);
+      else input.focus({ preventScroll: true });
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      input.focus({ preventScroll: true });
+    }
+  });
 
   // --- opening the box ------------------------------------------------------
   // On a phone the box is usually opened half-way down the screen, which leaves the
@@ -1207,6 +1261,34 @@
     box.open = true; // still fires `toggle` below, just asynchronously
     if (window.__TOUR_ACTIVE__) return; // the tour keeps mobile keyboards down on purpose
     if (!hits.length) input.focus({ preventScroll: true });
+  });
+
+  // Page-wide shortcuts into the field: "f" (or Shift+F, i.e. "F") like a find key,
+  // and Ctrl+K (Cmd+K on a Mac) like most sites' search box. They open the box if it is
+  // collapsed (its `toggle` handler below then scrolls it into place and warms the
+  // index) and select the current query so typing replaces it. Plain "f" is a letter,
+  // so it is ignored while the reader types in any field; Ctrl+K works from anywhere
+  // and overrides the browser's own Ctrl+K (Firefox's web search). Stands down when
+  // another handler already took the key, while a popup (lightbox, changelog: both
+  // set aria-modal) covers the page, and during the guided tour.
+  function isTypingIn(el) {
+    return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  }
+  function focusField() {
+    box.open = true; // no-op when already open; else fires `toggle` asynchronously
+    input.focus({ preventScroll: true });
+    input.select();
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.isComposing || window.__TOUR_ACTIVE__) return;
+    if (document.querySelector('[aria-modal="true"]')) return;
+    const k = (e.key || "").toLowerCase();
+    const findKey = k === "f" && !e.ctrlKey && !e.metaKey && !e.altKey;
+    const searchKey = k === "k" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
+    if (!findKey && !searchKey) return;
+    if (findKey && isTypingIn(e.target)) return;
+    e.preventDefault(); // else the "f" would also be typed into the freshly focused field
+    focusField();
   });
 
   let warmed = false;
