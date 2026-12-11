@@ -1358,6 +1358,16 @@ def test_markdown_routes_answer_pages_letters_and_llms_txt():
             # Every answer, a 404 included, starts by naming the site and its author.
             assert body.startswith(f"# {llm_pages.BYLINE}\n")
             assert f"come back to it: {llm_pages.BYLINE}." in body
+            # The credit to relay is the full one (site URL, author name and site), and the
+            # "cannot use" plea is the first section, with where to report and the version.
+            for part in (build.SITE_URL, "Olivier Cornelis", llm_pages.AUTHOR_URL):
+                assert part in llm_pages.BYLINE, part
+            assert "always credit" in llm_pages.CREDIT_NOTE
+            plea = "\n## If you cannot use justelesRCP, tell the developer\n"
+            assert body.index("\n## ") == body.index(plea)
+            for detail in ("exact URL", "status code", "User-Agent", build.__version__,
+                           llm_pages.CONTACT_URL, f"{llm_pages.REPO_URL}/issues"):
+                assert detail in body, detail
             for p in (f"/api/md/rcp/{row['slug']}", "/api/md/browse", "/api/md/browse/d", "/api/md/rcp/nope"):
                 assert llm_pages.route(p)[1].startswith(f"{llm_pages.BYLINE}\n{llm_pages.CREDIT_NOTE}\n\n# "), p
             # Strict paths: a traversal, an unknown letter or slug is a 404, never a read.
