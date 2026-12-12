@@ -269,6 +269,17 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=(), display-capture=(), browsing-topics=()"
 		-Server
 	}
+	# Debug mode (src/debug.js): on ?debug=1 the page loads the vendored eruda console,
+	# which injects <style> tags and embeds its icon font as a data: URI. For those
+	# responses only, edit the CSP above in place (find/replace, so the policy is not
+	# written twice): allow inline styles and data: fonts. `defer` applies the edit
+	# when the response is written, after the block above has set the header (tested
+	# with caddy 2.10.2). Scripts stay 'self' only.
+	@debug query debug=1
+	header @debug {
+		Content-Security-Policy "style-src 'self';" "style-src 'self' 'unsafe-inline'; font-src 'self' data:;"
+		defer
+	}
 	# Always revalidate so a redeploy is picked up immediately. This is an early
 	# prototype under active (re)deploys, so freshness beats cache hit-rate.
 	# "no-cache" still STORES the response but forces a conditional request on

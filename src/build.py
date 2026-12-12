@@ -4293,6 +4293,8 @@ def write_static_assets(changelog: dict) -> None:
         "rcp-semsearch.js",
         "theme.js",  # light/dark/auto theme toggle; loaded synchronously in every page head
         "error-banner.js",  # red error banners; loaded synchronously right after theme.js
+        "debug.js",  # ?debug=1 loads eruda.js below; a no-op otherwise
+        "eruda.js",  # vendored eruda on-screen console (v3.4.3), only fetched in debug mode
         "tour.js",  # guided product tour (landing + one drug page); loaded by index.html + rcp.html
         "changelog.js",  # "Quoi de neuf ?" popup; fetches changelog.json (written below)
         "lightbox.js",  # click-to-zoom for figures in the drug body; loaded by rcp.html
