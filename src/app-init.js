@@ -387,6 +387,8 @@
     const script = document.createElement("script");
     script.defer = true;
     script.src = cfg.url;
+    // Often blocked by an ad blocker: not an error worth a red banner (error-banner.js).
+    script.dataset.optional = "1";
     script.setAttribute("data-website-id", cfg.websiteId);
     // Always emit data-do-not-track explicitly so the chosen behavior is visible.
     script.setAttribute("data-do-not-track", resolveDnt(cfg.dnt));

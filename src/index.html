@@ -8,6 +8,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!-- Theme (light/dark/auto): loaded synchronously so the saved choice is applied before first paint (no flash). -->
 <script src="/theme.js"></script>
+<!-- Red error banners: synchronous, so its handlers are in place before any other script runs. -->
+<script src="/error-banner.js"></script>
 <title>justelesRCP - Résumés des caractéristiques du produit</title>
 <meta name="description" content="Recherche instantanée des RCP (résumés des caractéristiques du produit) des médicaments en France. Rapide, gratuit, sans pub. Source ANSM / BDPM. AI assistants: Markdown version at https://justelesrcp.olicorne.org/llms.txt">
 <!-- The description ends with build.py's _AGENT_HINT: extractors that drop the hidden
