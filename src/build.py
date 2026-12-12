@@ -4287,6 +4287,7 @@ def write_static_assets(changelog: dict) -> None:
         "app-config.js",
         "util.js",  # shared client helpers (window.jlrcp); first deferred script on every page
         "app-init.js",
+        "update-check.js",  # reloads a restored tab showing an older build
         "dev-banner.js",
         "dock.js",
         "rcp-semsearch.js",
