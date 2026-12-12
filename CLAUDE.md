@@ -219,6 +219,9 @@ uv run src/build.py --assets-only  # rewrite ONLY the static assets (home, /a-pr
                           #  dist/rcp + dist/eu from the mirror, but still rebuilds the refresh + embed
                           #  images. Only valid when nothing that RENDERS a drug page changed; note any
                           #  build.py edit busts `_global_key`, so the next full build re-renders all.
+uv run scripts/dev_server.py  # serve ./dist on 127.0.0.1:8449 like production: CSP and headers
+                          #  read from docker/Caddyfile (relaxed on ?debug=1), br-only drug pages
+                          #  decompressed, /api/* -> :8460 and /api/sem/* -> :8461 (502 when down).
 uv run src/refresh-service.py # optional: run the refresh API on :8460 (behind Caddy /api/*)
                           # runs TWO perpetual frequency-ordered crawlers (ANSM + EMA /eu/) +
                           #  on-demand button/auto refreshes for both; pings the embed service
