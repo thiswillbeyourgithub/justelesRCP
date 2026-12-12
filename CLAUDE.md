@@ -51,7 +51,7 @@ frontend templates/assets it renders), NOT the repo root: `src/build.py`,
 importer of the hyphenated scripts, which caches each sibling in `sys.modules` so two
 importers share one instance), `src/discover.py` (new-drug discovery: live BDPM download + diff +
 state, used by the refresh service and by `download-data.sh`), plus the tests `src/test_embed.py` /
-`src/test_ema_seed.py` / `src/test_discover.py`.
+`src/test_ema_seed.py` / `src/test_discover.py` / `src/test_tour_anchors.py`.
 They stay siblings so `import bdpm` / `import svc_http` and the by-path service imports
 keep resolving; each anchors the repo root as `Path(__file__).resolve().parent.parent`
 (so `data/`, `src/`, `dist/`, `models/` hang off it). Invoke them as `uv run

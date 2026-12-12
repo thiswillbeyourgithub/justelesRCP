@@ -12,3 +12,11 @@ if command -v node > /dev/null 2>&1; then
 else
   echo "[pre-push] note: node not found, skipping the JavaScript syntax check" >&2
 fi
+
+# The guided tour must still find every element it spotlights (pure Python, no deps).
+if command -v python > /dev/null 2>&1; then
+  python src/test_tour_anchors.py > /dev/null || {
+    echo "[pre-push] refusing to push: tour.js points at an element nothing produces (python src/test_tour_anchors.py)." >&2
+    exit 1
+  }
+fi
