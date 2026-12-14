@@ -1357,6 +1357,9 @@ def test_markdown_routes_answer_pages_letters_and_llms_txt():
             assert code == 200 and ctype.startswith("text/plain") and "of 1 drugs" in body
             # Every answer, a 404 included, starts by naming the site and its author.
             assert body.startswith(f"# {llm_pages.BYLINE}\n")
+            # Both sister sites are signposted to agents, like the HTML footers do.
+            for sister in ("https://psychiatheque.olicorne.org/llms.txt", "https://cim.olicorne.org/llms.txt"):
+                assert sister in body, sister
             assert f"come back to it: {llm_pages.BYLINE}." in body
             # The credit to relay is the full one (site URL, author name and site), and the
             # "cannot use" plea is the first section, with where to report and the version.

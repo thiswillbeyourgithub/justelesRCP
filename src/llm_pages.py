@@ -259,6 +259,7 @@ Always credit the site in full too (its name and address, and its author's first
 - Source: ANSM, Base de données publique des médicaments, reused under the Licence Ouverte / Etalab 2.0. Not affiliated with the ANSM.
 - Code (AGPL-3.0): {REPO_URL}
 - Sister site, psychiatry practice guidelines with semantic search: https://psychiatheque.olicorne.org/llms.txt
+- Sister site, ICD-10 and ICD-11 (CIM-10, CIM-11) semantic search, describe a condition in your own words and get its code: https://cim.olicorne.org/llms.txt
 - Generated {date.today().isoformat()}.
 """
 
