@@ -10,7 +10,7 @@
 
 *Lire ceci en [français](README.md).*
 
-*Sister site: **[psychiathèque](https://psychiatheque.olicorne.org)**, the psychiatry practice guidelines, with the passage highlighted on the page of the official PDF.*
+*Sister sites: **[psychiathèque](https://psychiatheque.olicorne.org)**, the psychiatry practice guidelines, with the passage highlighted on the page of the official PDF; **[justelaCIM](https://cim.olicorne.org)**, semantic search over ICD-10 and ICD-11 (CIM-10 and CIM-11): describe it in your own words and get the code.*
 
 **Juste les RCP (=Only the SmPC) of every French and European medicine**. A fast,
 ad-free, no-account static site giving access to the SmPC (Summaries of Product

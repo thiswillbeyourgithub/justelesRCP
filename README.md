@@ -10,7 +10,7 @@
 
 *Read this in [English](README.en.md).*
 
-*Site frère : **[psychiathèque](https://psychiatheque.olicorne.org)**, les recommandations de bonne pratique en psychiatrie, avec le passage surligné sur la page du PDF officiel.*
+*Sites frères : **[psychiathèque](https://psychiatheque.olicorne.org)**, les recommandations de bonne pratique en psychiatrie, avec le passage surligné sur la page du PDF officiel ; **[justelaCIM](https://cim.olicorne.org)**, la CIM-10 et la CIM-11 en recherche sémantique, où vous décrivez avec vos mots pour obtenir le code.*
 
 **Juste les RCP (résumés des caractéristiques du produit) de tous les médicaments
 français et européens**. Un site statique rapide, sans pub et sans compte, qui
