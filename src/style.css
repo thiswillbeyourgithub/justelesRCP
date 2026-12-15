@@ -38,12 +38,12 @@
   /* Dark palette values, defined ONCE here and remapped onto the active vars by the
      two dark triggers below (OS preference OR the explicit toggle). Keeping the colour
      literals in a single place avoids duplicating them; only the short remap block is
-     repeated, which a @media query and an attribute selector cannot share in plain CSS. */
+     repeated, which a @media query and an attribute selector cannot share in plain CSS.
+     The accent is NOT remapped: dark keeps the same #8a5cf0 violet as light (a paler
+     one reads as pink on the dark ground), so :root is its single source. */
   --d-bg: #14161a;
   --d-fg: #e7e9ee;
   --d-muted: #9aa2b1;
-  --d-accent: #b48bff;
-  --d-accent-rgb: 180 139 255;
   --d-line: #2a2e37;
   --d-card: #1c1f26;
   /* Figure images (EMA diagrams, molecular structures...) get a white pad behind them
@@ -62,7 +62,6 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: var(--d-bg); --fg: var(--d-fg); --muted: var(--d-muted);
-    --accent: var(--d-accent); --accent-rgb: var(--d-accent-rgb);
     --line: var(--d-line); --card: var(--d-card);
     --fig-img-bg: #ffffff; --fig-img-pad: .5rem;
   }
@@ -70,7 +69,6 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: var(--d-bg); --fg: var(--d-fg); --muted: var(--d-muted);
-  --accent: var(--d-accent); --accent-rgb: var(--d-accent-rgb);
   --line: var(--d-line); --card: var(--d-card);
   --fig-img-bg: #ffffff; --fig-img-pad: .5rem;
 }
@@ -715,7 +713,7 @@ a:not([href]):hover { text-decoration: none; }
   padding: .5rem .9rem; border: 1px solid var(--accent); border-radius: .4rem;
 }
 .rcp-stub .stub-ema:hover, .rcp-source .official-link:hover {
-  background: var(--accent); color: var(--bg); text-decoration: none;
+  background: var(--accent); color: #fff; text-decoration: none;
 }
 .rcp-stub .stub-generics { margin: 1rem 0; }
 .rcp-stub .stub-note { color: var(--muted); font-size: .8rem; margin-top: 2rem; }

@@ -14,4 +14,4 @@ justelesRCP is a static site generated from the French drug database (BDPM, plus
 
 ## Working on it
 
-`CLAUDE.md` lists the commands (build, tests, `scripts/dev_server.py` to preview `dist/` locally with the production headers) and the gotchas. Tests: `uv run src/test_embed.py`, `uv run src/test_ema_seed.py`, `uv run src/test_discover.py`, `uv run src/test_tour_anchors.py`, and `node scripts/check_js.mjs`; the last two also run in `.githooks/pre-push`.
+`CLAUDE.md` lists the commands (build, tests, `scripts/dev_server.py` to preview `dist/` locally with the production headers) and the gotchas. Tests: `uv run src/test_embed.py`, `uv run src/test_ema_seed.py`, `uv run src/test_discover.py`, `uv run src/test_tour_anchors.py`, `uv run src/test_theme_accent.py`, and `node scripts/check_js.mjs`; the tour test and the JS check also run in `.githooks/pre-push`.
